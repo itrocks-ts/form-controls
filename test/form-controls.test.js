@@ -3,7 +3,7 @@ const test = require('node:test')
 
 const { Hidden } = require('@itrocks/property-view')
 const { ReadOnly } = require('@itrocks/read-only')
-const { EDIT, HTML, OUTPUT, setPropertyTransformer } = require('@itrocks/transformer')
+const { CONTINUE, EDIT, HTML, OUTPUT, setPropertyTransformer } = require('@itrocks/transformer')
 const {
 	checkboxControl,
 	controlField,
@@ -62,6 +62,17 @@ test('read-only controls reuse HTML output and escape values without an output t
 	assert.doesNotMatch(form, /<input|name=/)
 	assert.equal(await renderControl(entry, 'text', 'entries.1'),
 		'<div data-read-only id="entries.1.text">&lt;example&gt;</div>')
+})
+
+test('ordinary and scoped controls fall back to HTML output when edit declines', async () => {
+	setPropertyTransformer(CrewMember, 'job', HTML, EDIT, false)
+	setPropertyTransformer(CrewMember, 'job', HTML, EDIT, value => value ? CONTINUE : '', true)
+	setPropertyTransformer(CrewMember, 'job', HTML, OUTPUT, (_value, _target, _property, _data, _format, dir) => dir)
+	const member = new CrewMember()
+
+	assert.equal(await formControl(member.job, member, 'job'), OUTPUT)
+	assert.equal(await renderControl(member, 'job', 'crew.1'), OUTPUT)
+	assert.equal(await formControl('', member, 'job'), '')
 })
 
 test('a read-only control respects hidden edit and output rules', async () => {

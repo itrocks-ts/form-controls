@@ -33,7 +33,7 @@ row must use the same prefix. The object picker also renders the companion hidde
 ## API
 
 - `formControl(value, target, property, scope?)` selects the HTML edit transformer registered on the property or
-  its type. It displays properties marked with
+  its type and falls back to the HTML output transformer. It displays properties marked with
   [`@ReadOnly()`](https://github.com/itrocks-ts/read-only) directly through their
   output transformer. The target can be an instance or its class.
 - `renderControl(object, property, prefix)` reads the property and renders a scoped control without a label.

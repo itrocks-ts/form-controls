@@ -1,7 +1,7 @@
 import { ObjectOrType }       from '@itrocks/class-type'
 import { readOnlyOf }         from '@itrocks/read-only'
 import { applyTransformer }   from '@itrocks/transformer'
-import { EDIT, HTML }         from '@itrocks/transformer'
+import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
 import { resolveTransformer } from '@itrocks/transformer'
 import { ControlScope }       from './field'
 import { escapeHtml }         from './field'
@@ -33,10 +33,12 @@ export async function formControl<T extends object>(
 		return readOnlyControl(value, target, property, scope)
 	}
 	if (!scope) {
-		return applyTransformer(value, target, property, HTML, EDIT)
+		return applyTransformer(value, target, property, HTML, [EDIT, OUTPUT])
 	}
-	const transformer = resolveTransformer<T>(target, property, HTML, EDIT)
-	return transformer ? await transformer(value, target, property, scope, HTML, EDIT) : escapeHtml(value ?? '')
+	const transformer = resolveTransformer<T>(target, property, HTML, [EDIT, OUTPUT])
+	return transformer
+		? await transformer(value, target, property, scope, HTML, EDIT)
+		: escapeHtml(value ?? '')
 }
 
 export async function renderControl<T extends object>(object: T, property: keyof T, prefix: string): Promise<string>
