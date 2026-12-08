@@ -33,12 +33,15 @@ row must use the same prefix. The object picker also renders the companion hidde
 ## API
 
 - `formControl(value, target, property, scope?)` selects the HTML edit transformer registered on the property or
-  its type. The target can be an instance or its class.
+  its type. It displays properties marked with
+  [`@ReadOnly()`](https://github.com/itrocks-ts/read-only) directly through their
+  output transformer. The target can be an instance or its class.
 - `renderControl(object, property, prefix)` reads the property and renders a scoped control without a label.
 - `controlField(target, property, scope?, dependencies?)` provides the escaped field ID, field name and label
   markup to use when implementing an edit transformer. Naming, property display and translation use the
   standard framework conventions by default. Pass overrides for these conventions when rendering outside it.rocks.
-- `ControlScope` contains a dotted `prefix` without a trailing dot and optional `label: false`.
+- `ControlScope` contains a dotted `prefix` without a trailing dot. Use `label: false` to omit the label or
+  `label: 'caption'` to give the label an ID for use with `aria-labelledby`.
   A custom HTML edit transformer can accept it as its fourth argument and pass it to `controlField`.
 - `escapeHtml(value)` escapes HTML characters in text or a double-quoted attribute.
 

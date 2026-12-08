@@ -12,6 +12,7 @@
 		"@itrocks/contained-auto-width": "latest",
 		"@itrocks/links": "latest",
 		"@itrocks/property-view": "latest",
+		"@itrocks/read-only": "latest",
 		"@itrocks/rename": "latest",
 		"@itrocks/transformer": "latest",
 		"@itrocks/translate": "latest"
@@ -60,5 +61,5 @@
 		"build": "tsc && tsc -p tsconfig.front.json && sass --no-source-map src/form-controls.scss css/form-controls.css && node -e \"const fs=require('node:fs'); fs.copyFileSync('src/object/add.svg','css/add.svg'); fs.copyFileSync('src/plus.svg','css/plus.svg')\"",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.0.7"
+	"version": "0.1.0"
 }

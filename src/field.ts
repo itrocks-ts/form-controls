@@ -10,7 +10,7 @@ export type ControlField = {
 }
 
 export type ControlScope = {
-	label?: boolean,
+	label?: boolean | 'caption',
 	prefix: string
 }
 
@@ -39,9 +39,14 @@ export function controlField<T extends object>(
 	const prefix = scope?.prefix ? (scope.prefix + '.') : ''
 	const id     = escapeHtml(prefix + depends.fieldIdOf(property))
 	const name   = escapeHtml(prefix + depends.fieldNameOf(property))
-	const label  = (scope?.label === false)
-		? ''
-		: `<label for="${id}">${escapeHtml(depends.tr(depends.displayOf(target, property)))}</label>`
+	let   label  = ''
+	if (scope?.label !== false) {
+		const caption   = escapeHtml(depends.tr(depends.displayOf(target, property)))
+		const attribute = (scope?.label === 'caption')
+			? `id="${id}-label"`
+			: `for="${id}"`
+		label = `<label ${attribute}>${caption}</label>`
+	}
 	return { id, label, name }
 }
 

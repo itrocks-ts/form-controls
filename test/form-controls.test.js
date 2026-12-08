@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
 
-const { EDIT, HTML, setPropertyTransformer } = require('@itrocks/transformer')
+const { Hidden } = require('@itrocks/property-view')
+const { ReadOnly } = require('@itrocks/read-only')
+const { EDIT, HTML, OUTPUT, setPropertyTransformer } = require('@itrocks/transformer')
 const {
 	checkboxControl,
 	controlField,
@@ -39,4 +41,41 @@ test('the same transformer renders an ordinary input and a row input', async () 
 		/<label for="job">job<\/label>\s*<input id="job" name="job"/)
 	assert.equal(await renderControl(member, 'job', 'crew.1'),
 		'<input id="crew.1.job" name="crew.1.job" value="Camera &quot;A&quot; &amp; B">')
+})
+
+test('read-only controls reuse HTML output and escape values without an output transformer', async () => {
+	class Entry {
+		code = '<code>'
+		text = '<example>'
+	}
+
+	ReadOnly()(Entry.prototype, 'code')
+	ReadOnly()(Entry.prototype, 'text')
+	setPropertyTransformer(Entry, 'code', HTML, EDIT, () => assert.fail('edit transformer called'))
+	setPropertyTransformer(Entry, 'code', HTML, OUTPUT, () => '<strong>Formatted</strong>')
+	setPropertyTransformer(Entry, 'text', HTML, OUTPUT, false)
+
+	const entry = new Entry()
+	const form  = await formControl(entry.code, entry, 'code')
+	assert.match(form, /<label id="code-label">code<\/label>/)
+	assert.match(form, /aria-labelledby="code-label"><strong>Formatted<\/strong>/)
+	assert.doesNotMatch(form, /<input|name=/)
+	assert.equal(await renderControl(entry, 'text', 'entries.1'),
+		'<div data-read-only id="entries.1.text">&lt;example&gt;</div>')
+})
+
+test('a read-only control respects hidden edit and output rules', async () => {
+	class Entry {
+		code = 'internal code'
+		secret = 'internal secret'
+	}
+
+	ReadOnly()(Entry.prototype, 'code')
+	ReadOnly()(Entry.prototype, 'secret')
+	Hidden(HTML, EDIT)(Entry.prototype, 'code')
+	Hidden(HTML, OUTPUT)(Entry.prototype, 'secret')
+
+	const entry = new Entry()
+	assert.equal(await formControl(entry.code, entry, 'code'), '')
+	assert.equal(await formControl(entry.secret, entry, 'secret'), '')
 })
