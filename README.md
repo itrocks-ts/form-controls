@@ -48,7 +48,9 @@ row must use the same prefix. The object picker also renders the companion hidde
 The markup helpers accept a `ControlField` from `controlField`.
 
 - `checkboxControl(value, field)` emits the checkbox and its unchecked fallback field.
-- `dateControl(value, field)` and `numberControl(value, field)` accept values already formatted for display.
+- `dateControl(value, field, defaultTime?)` accepts a formatted date. Passing a default time enables time entry
+  and preserves the time when selecting a day. Use an empty string for an optional time.
+- `numberControl(value, field)` accepts a value already formatted for display.
 - `fileControl(field)` emits the file input.
 - `linkedObjectsControl(entries, field, fetch)` renders multiple linked inputs from caption and ID pairs.
 - `multilineControl(value, field)` renders a textarea.
