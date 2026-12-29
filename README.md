@@ -63,3 +63,21 @@ A standalone template can include `@itrocks/form-controls/browser/build.js` as a
 autocomplete and linked inputs on initial and dynamically inserted controls. Clicking a field label focuses the first
 editable control that follows it within the same container and selects its text when the control supports selection.
 Mark action controls with `data-form-action` to leave them out of this search.
+
+### Independent inline forms
+
+Wrap a form with a unique ID in `<template data-sub-form>` to display it inside a view that may itself be a form.
+The browser module opens the form when the template enters the document. Within another form it keeps the controls
+in place, associates them with their own form using the native `form` attribute and removes that form when the
+template leaves the page. Put the template in the container that should scroll into view.
+
+```html
+<div id="comment-7">
+	<template data-sub-form>
+		<form action="/comment/7/save" id="edit-comment-7" method="post">
+			<textarea name="text" aria-label="Comment"></textarea>
+			<button type="submit">Save comment</button>
+		</form>
+	</template>
+</div>
+```
