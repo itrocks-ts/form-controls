@@ -1,0 +1,24 @@
+input[data-type=date]:read-write {
+	// Draw the binding, header and frame inside the input, leaving its background colour intact.
+	// Match the chevron's antialiased diagonals with lighter solid strokes.
+	$line: linear-gradient(rgba(#52697a, .7) 0 0);
+	$side: var(--calendar-side, right);
+
+	background-image: $line, $line, $line, $line, $line, $line, $line, $line;
+	background-position:
+		$side 14px top calc(50% - 5px),
+		$side 8px top calc(50% - 5px),
+		$side 6px top calc(50% - 3px),
+		$side 6px top calc(50% + 1px),
+		$side 17px top calc(50% + 1px),
+		$side 6px top calc(50% + 6px),
+		$side 13px top calc(50% + 2px),
+		$side 9px top calc(50% + 2px);
+	background-repeat: no-repeat;
+	background-size: 2px 3px, 2px 3px, 12px 3px, 1px 10px, 1px 10px, 12px 1px, 2px 2px, 2px 2px;
+	padding-inline-end: 23px;
+
+	&:dir(rtl) {
+		--calendar-side: left;
+	}
+}

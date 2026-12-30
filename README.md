@@ -64,7 +64,10 @@ autocomplete and linked inputs on initial and dynamically inserted controls. Cli
 editable control that follows it within the same container and selects its text when the control supports selection.
 Mark action controls with `data-form-action` to leave them out of this search.
 
-Editable object fields show a chevron. Multiple links keep their add button.
+Editable object fields show a chevron. Multiple links keep their add button. Date fields show a calendar icon,
+including fields with a time. Both indicators are CSS backgrounds and take no extra tab stops.
+Click or tap to open either picker without changing the value. Focus alone never opens a picker.
+Escape closes the picker and keeps focus on its input.
 
 ### Independent inline forms
 
