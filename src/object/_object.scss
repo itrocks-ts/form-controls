@@ -1,13 +1,32 @@
+// A field can share a grid row with its label or be one of several inputs in a table cell.
+:has(> input[data-type=object]) {
+	anchor-scope: --object-input;
+}
+
+input[data-type=object] {
+	anchor-name: --object-input;
+
+	&.autocomplete + .suggestions {
+		inset-block-start: 100%;
+		margin: 0;
+		max-block-size: min(24em, 55vh);
+
+		@supports (anchor-scope: --object-input) {
+			inline-size: anchor-size(width);
+			inset-block-start: anchor(bottom);
+			inset-inline-start: anchor(start);
+			overflow-wrap: anywhere;
+			position-anchor: --object-input;
+			position-try-fallbacks: flip-block, flip-inline;
+		}
+	}
+}
+
 form ul.object.properties li,
 .form-control,
 .property {
 	&:has(> input[name$=_id][type=hidden][value=''] + input.autocomplete.allow-new:not(.empty)) {
-		anchor-scope: --add-after;
 		position: relative;
-
-		& > input.autocomplete {
-			anchor-name: --add-after;
-		}
 
 		&::after {
 			background: url('add.svg');
@@ -22,7 +41,7 @@ form ul.object.properties li,
 		}
 
 		&[data-property]::after {
-			left: anchor(--add-after right, 100%);
+			left: anchor(--object-input right, 100%);
 			transform: translate(-7px, 0);
 		}
 
