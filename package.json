@@ -58,7 +58,8 @@
 		"url": "git+https://github.com/itrocks-ts/form-controls.git"
 	},
 	"scripts": {
-		"build": "tsc && tsc -p tsconfig.front.json && sass --no-source-map src/form-controls.scss css/form-controls.css && node -e \"const fs=require('node:fs'); fs.copyFileSync('src/object/add.svg','css/add.svg'); fs.copyFileSync('src/plus.svg','css/plus.svg')\"",
+		"build": "tsc && tsc -p tsconfig.front.json && sass --no-source-map src/form-controls.scss css/form-controls.css && npm run build:icons",
+		"build:icons": "node -e \"const fs=require('node:fs'); for(const file of fs.globSync('src/**/*.svg')) fs.copyFileSync(file, 'css/'+require('node:path').basename(file))\"",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
 	"version": "0.3.2"

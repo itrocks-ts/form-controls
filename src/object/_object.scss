@@ -22,6 +22,17 @@ input[data-type=object] {
 	}
 }
 
+input[data-type=object]:read-write {
+	background-image: url('chevron.svg');
+	background-position: right 6px center;
+	background-repeat: no-repeat;
+	padding-inline-end: 17px;
+
+	&:dir(rtl) {
+		background-position: left 6px center;
+	}
+}
+
 form ul.object.properties li,
 .form-control,
 .property {

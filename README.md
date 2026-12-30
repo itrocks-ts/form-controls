@@ -64,6 +64,8 @@ autocomplete and linked inputs on initial and dynamically inserted controls. Cli
 editable control that follows it within the same container and selects its text when the control supports selection.
 Mark action controls with `data-form-action` to leave them out of this search.
 
+Editable object fields show a chevron. Multiple links keep their add button.
+
 ### Independent inline forms
 
 Wrap a form with a unique ID in `<template data-sub-form>` to display it inside a view that may itself be a form.
