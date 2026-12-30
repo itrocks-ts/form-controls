@@ -81,3 +81,9 @@ template leaves the page. Put the template in the container that should scroll i
 	</template>
 </div>
 ```
+
+Add `data-submit-with-parent="comments"` to the template to include changes when the parent form is submitted.
+If the form data differs from its initial values, the parent receives all the inline fields with the given prefix,
+such as `comments.text`. Use distinct prefixes or field names when several forms can be open at once.
+Saving the inline form directly keeps its original field names. Removing the template stops the parent from
+including those fields.
