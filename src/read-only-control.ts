@@ -21,18 +21,21 @@ export async function readOnlyControl<T extends object>(
 	if ((await visibilityOf(target, property, HTML, EDIT, () => value)) !== 'visible') return ''
 	if ((await visibilityOf(target, property, HTML, OUTPUT, () => value)) !== 'visible') return ''
 
+	const output = resolveTransformer(target, property, HTML, OUTPUT)
+	const render = async (container?: object) => output
+		? await output(value, target, property, container, HTML, OUTPUT)
+		: escapeHtml(value ?? '')
+
+	if ((scope?.label === false) && (scope.container === false)) {
+		return (await render()) ?? ''
+	}
+
 	const { id, label } = controlField(target, property, {
 		label:  (scope?.label === false) ? false : 'caption',
 		prefix: scope?.prefix ?? ''
 	})
-	const output     = resolveTransformer(target, property, HTML, OUTPUT)
 	const labelledBy = label ? ` role="group" aria-labelledby="${id}-label"` : ''
-	const content    = await outputMandatoryContainer(
-		async container => output
-			? await output(value, target, property, container, HTML, OUTPUT)
-			: escapeHtml(value ?? ''),
-		` data-read-only id="${id}"${labelledBy}`
-	)
+	const content    = await outputMandatoryContainer(render, ` data-read-only id="${id}"${labelledBy}`)
 
 	return label + content
 }

@@ -62,5 +62,5 @@
 		"build:icons": "node -e \"const fs=require('node:fs'); for(const file of fs.globSync('src/**/*.svg')) fs.copyFileSync(file, 'css/'+require('node:path').basename(file))\"",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.3.2"
+	"version": "0.3.3"
 }

@@ -38,10 +38,13 @@ row must use the same prefix. The object picker also renders the companion hidde
   output transformer. The target can be an instance or its class.
 - `renderControl(object, property, prefix)` reads the property and renders a scoped control without a label.
 - `controlField(target, property, scope?, dependencies?)` provides the escaped field ID, field name and label
-  markup to use when implementing an edit transformer. Naming, property display and translation use the
+  markup to use when implementing an edit transformer. The optional `caption` contains the translated text
+  before escaping, including any `@Label` override. Naming, property display and translation use the
   standard framework conventions by default. Pass overrides for these conventions when rendering outside it.rocks.
 - `ControlScope` contains a dotted `prefix` without a trailing dot. Use `label: false` to omit the label or
   `label: 'caption'` to give the label an ID for use with `aria-labelledby`.
+  For a read-only property in an existing container, pass `label: false` and `container: false`
+  to render just the formatted value. The caller supplies the field ID on its own element.
   A custom HTML edit transformer can accept it as its fourth argument and pass it to `controlField`.
 - `escapeHtml(value)` escapes HTML characters in text or a double-quoted attribute.
 

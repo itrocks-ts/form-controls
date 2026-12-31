@@ -4,14 +4,16 @@ import { toField }      from '@itrocks/rename'
 import { tr }           from '@itrocks/translate'
 
 export type ControlField = {
-	id:    string,
-	label: string,
-	name:  string
+	caption?: string,
+	id:       string,
+	label:    string,
+	name:     string
 }
 
 export type ControlScope = {
-	label?: boolean | 'caption',
-	prefix: string
+	container?: boolean,
+	label?:     boolean | 'caption',
+	prefix:     string
 }
 
 export type FieldDependencies = {
@@ -21,33 +23,26 @@ export type FieldDependencies = {
 	tr:          (text: string) => string
 }
 
-const fieldDependencies: FieldDependencies = {
-	displayOf: (target, property) => {
-		// Load property-view after the framework has composed reflection.
-		const { displayOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
-		return displayOf(target, property)
-	},
-	fieldIdOf:   toCssId,
-	fieldNameOf: toField,
-	tr
-}
-
 export function controlField<T extends object>(
-	target: ObjectOrType<T>, property: keyof T, scope?: ControlScope, depends: FieldDependencies = fieldDependencies
+	target: ObjectOrType<T>, property: keyof T, scope?: ControlScope, depends?: FieldDependencies
 ): ControlField
 {
 	const prefix = scope?.prefix ? (scope.prefix + '.') : ''
-	const id     = escapeHtml(prefix + depends.fieldIdOf(property))
-	const name   = escapeHtml(prefix + depends.fieldNameOf(property))
+	const id     = escapeHtml(prefix + (depends?.fieldIdOf ?? toCssId)(property))
+	const name   = escapeHtml(prefix + (depends?.fieldNameOf ?? toField)(property))
 	let   label  = ''
+	let   caption: string | undefined
 	if (scope?.label !== false) {
-		const caption   = escapeHtml(depends.tr(depends.displayOf(target, property)))
+		// Load property-view after the framework has composed reflection.
+		const { labelTextOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
 		const attribute = (scope?.label === 'caption')
 			? `id="${id}-label"`
 			: `for="${id}"`
-		label = `<label ${attribute}>${caption}</label>`
+
+		caption = (depends?.tr ?? tr)(labelTextOf(target, property, depends?.displayOf))
+		label   = `<label ${attribute}>${escapeHtml(caption)}</label>`
 	}
-	return { id, label, name }
+	return { caption, id, label, name }
 }
 
 export function escapeHtml(value: unknown): string

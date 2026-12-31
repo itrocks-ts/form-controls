@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const test = require('node:test')
 
 const { Hidden } = require('@itrocks/property-view')
+const { Label } = require('@itrocks/property-view')
 const { ReadOnly } = require('@itrocks/read-only')
 const { CONTINUE, EDIT, HTML, OUTPUT, setPropertyTransformer } = require('@itrocks/transformer')
 const {
@@ -35,6 +36,22 @@ test('built-in controls keep their full submitted names in a scoped row', () => 
 		/data-field-name="crew\.3\.job".*name="crew\.3\.job_id\.9"/)
 })
 
+test('translates a custom label before escaping it and keeps list captions out of the form', () => {
+	class Entry {}
+	Label('Client & project')(Entry.prototype, 'job')
+	const depends = {
+		displayOf:   () => 'Alias',
+		fieldIdOf:   String,
+		fieldNameOf: String,
+		tr:          text => 'Translated ' + text
+	}
+	const field = controlField(Entry, 'job', undefined, depends)
+	assert.equal(field.caption, 'Translated Client & project')
+	assert.equal(field.label, '<label for="job">Translated Client &amp; project</label>')
+	assert.equal(controlField(Entry, 'name', undefined, depends).caption, 'Translated Alias')
+	assert.equal(controlField(Entry, 'job', { prefix: 'line', label: false }, depends).label, '')
+})
+
 test('the same transformer renders an ordinary input and a row input', async () => {
 	const member = new CrewMember()
 	assert.match(await formControl(member.job, member, 'job'),
@@ -62,6 +79,10 @@ test('read-only controls reuse HTML output and escape values without an output t
 	assert.doesNotMatch(form, /<input|name=/)
 	assert.equal(await renderControl(entry, 'text', 'entries.1'),
 		'<div data-read-only id="entries.1.text">&lt;example&gt;</div>')
+
+	const scope = { container: false, label: false, prefix: 'entries.1' }
+	assert.equal(await formControl(entry.code, entry, 'code', scope), '<strong>Formatted</strong>')
+	assert.equal(await formControl(entry.text, entry, 'text', scope), '&lt;example&gt;')
 })
 
 test('ordinary and scoped controls fall back to HTML output when edit declines', async () => {
@@ -89,4 +110,7 @@ test('a read-only control respects hidden edit and output rules', async () => {
 	const entry = new Entry()
 	assert.equal(await formControl(entry.code, entry, 'code'), '')
 	assert.equal(await formControl(entry.secret, entry, 'secret'), '')
+	const scope = { container: false, label: false, prefix: 'entries.1' }
+	assert.equal(await formControl(entry.code, entry, 'code', scope), '')
+	assert.equal(await formControl(entry.secret, entry, 'secret', scope), '')
 })
